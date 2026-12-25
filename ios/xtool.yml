@@ -1,0 +1,10 @@
+version: 1
+# Change this to something unique to you (e.g. com.yourname.ipod) if
+# signing complains that the bundle ID is already taken.
+bundleID: com.imyado.retroipod
+infoPath: Info.plist
+iconPath: ../ipod-pwa.v3/icons/icon-512.png
+# The web player is copied into the app as-is, so the app and the PWA
+# always share the same code.
+resources:
+  - ../ipod-pwa.v3

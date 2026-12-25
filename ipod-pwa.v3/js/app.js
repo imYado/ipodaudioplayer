@@ -2173,7 +2173,9 @@ function playTick() {
    only fires inside a user gesture, which every call site here is. */
 const VIBRATE_MS = { tick: 8, press: 15 };
 const canVibrate = typeof navigator.vibrate === "function";
-const hapticsSupported = canVibrate || isIOS;
+// Inside the native iPhone app (ios/), Swift exposes a real Taptic Engine bridge.
+const nativeHaptics = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haptic;
+const hapticsSupported = canVibrate || isIOS || !!nativeHaptics;
 let hapticLabelEl = null;
 
 function getHapticLabel() {
@@ -2198,7 +2200,8 @@ function getHapticLabel() {
 function haptic(kind = "tick") {
   if (!settings.haptics) return;
   try {
-    if (canVibrate) navigator.vibrate(VIBRATE_MS[kind] || VIBRATE_MS.tick);
+    if (nativeHaptics) nativeHaptics.postMessage(kind);
+    else if (canVibrate) navigator.vibrate(VIBRATE_MS[kind] || VIBRATE_MS.tick);
     else if (isIOS) getHapticLabel().click();
   } catch (e) {}
 }
