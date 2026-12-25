@@ -31,6 +31,16 @@ jobs:
         working-directory: ios
         run: xtool dev build --ipa --configuration release
 
+      - name: Check the .ipa contents
+        working-directory: ios/xtool
+        run: |
+          unzip -l RetroIPod.ipa
+          unzip -l RetroIPod.ipa | grep -q 'Payload/RetroIPod.app/ipod-pwa.v3/index.html'
+          unzip -l RetroIPod.ipa | grep -q 'Payload/RetroIPod.app/ipod-pwa.v3/js/app.js'
+          unzip -p RetroIPod.ipa Payload/RetroIPod.app/Info.plist > Info.plist
+          plutil -p Info.plist
+          plutil -extract UIBackgroundModes.0 raw Info.plist | grep -qx audio
+
       - name: Upload .ipa
         uses: actions/upload-artifact@v4
         with:
